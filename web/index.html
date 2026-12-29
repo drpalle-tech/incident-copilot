@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Incident Copilot</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Incident Copilot</h1>
+    <p>LangGraph agentic RAG for on-call engineers</p>
+    <input id="apikey" type="password" placeholder="API key (if set)" autocomplete="off">
+    <button id="reset" type="button">New conversation</button>
+  </header>
+  <main>
+    <section id="conversation">
+      <div id="messages" aria-live="polite">
+        <div class="examples">
+          <button type="button">Checkout API is returning 503s after a deployment. What do I do?</button>
+          <button type="button">Have we seen Redis memory pressure before?</button>
+          <button type="button">Payments are timing out on the database. Raise a ticket.</button>
+        </div>
+      </div>
+      <form id="form">
+        <input id="input" placeholder="Describe the problem..." maxlength="2000" required>
+        <button id="send">Ask</button>
+      </form>
+    </section>
+    <aside>
+      <h2>Graph trace</h2>
+      <ol id="trace"></ol>
+      <h2>Sources</h2>
+      <div id="sources"></div>
+    </aside>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

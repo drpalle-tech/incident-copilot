@@ -1,0 +1,28 @@
+:root { --bg:#f6f7f9; --card:#fff; --text:#1c2330; --muted:#667085; --line:#e3e6ec; --accent:#0f6cbd; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#11151c; --card:#1a202b; --text:#e6e9ef; --muted:#98a2b3; --line:#2c3444; --accent:#62abf5; }
+}
+* { box-sizing: border-box; }
+body { margin:0; height:100vh; display:flex; flex-direction:column; background:var(--bg); color:var(--text);
+  font:15px/1.5 "Segoe UI", system-ui, sans-serif; }
+header { display:flex; gap:12px; align-items:center; padding:10px 20px; border-bottom:1px solid var(--line); }
+h1 { font-size:18px; margin:0; } header p { margin:0; color:var(--muted); flex:1; }
+h2 { font-size:13px; text-transform:uppercase; color:var(--muted); }
+main { flex:1; min-height:0; display:grid; grid-template-columns:1fr 340px; gap:16px; padding:16px; }
+@media (max-width:800px) { main { grid-template-columns:1fr; } body { height:auto; } }
+#conversation { display:flex; flex-direction:column; min-height:0; }
+#messages { flex:1; overflow:auto; display:flex; flex-direction:column; gap:10px; }
+.msg { padding:10px 14px; border-radius:10px; background:var(--card); border:1px solid var(--line);
+  white-space:pre-wrap; overflow-wrap:anywhere; max-width:85%; }
+.msg.user { align-self:flex-end; border-color:var(--accent); }
+.msg.draft { opacity:.65; } .msg.error { border-color:#c4314b; }
+.note { font-size:12px; color:var(--muted); margin-top:6px; }
+.examples { display:flex; flex-direction:column; gap:8px; align-items:flex-start; }
+form { display:flex; gap:8px; margin-top:12px; }
+input, button { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line);
+  border-radius:8px; padding:8px 12px; }
+#input { flex:1; } button { cursor:pointer; } button:disabled { opacity:.5; cursor:default; }
+#send, .primary { background:var(--accent); border-color:var(--accent); color:var(--card); }
+aside { overflow:auto; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:0 14px 14px; }
+#trace { padding-left:18px; } #trace small, details { color:var(--muted); overflow-wrap:anywhere; }
+details { margin-bottom:8px; white-space:pre-wrap; }

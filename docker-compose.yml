@@ -1,0 +1,32 @@
+# Everything local: docker compose up --build, then open http://localhost:8000
+services:
+  ollama:
+    image: ollama/ollama:latest
+    volumes: ["ollama:/root/.ollama"]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      retries: 20
+
+  models:
+    image: ollama/ollama:latest
+    depends_on: { ollama: { condition: service_healthy } }
+    environment: { OLLAMA_HOST: "http://ollama:11434" }
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["ollama pull qwen2.5:7b && ollama pull nomic-embed-text"]
+
+  api:
+    build: .
+    depends_on: { models: { condition: service_completed_successfully } }
+    environment:
+      PROFILE: local
+      OLLAMA_BASE_URL: http://ollama:11434
+    command: >
+      sh -c "python -m copilot.ingestion &&
+      uvicorn --factory copilot.api.app:create_app --host 0.0.0.0 --port 8000"
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: ["state:/app/.data"]
+
+volumes:
+  ollama:
+  state:

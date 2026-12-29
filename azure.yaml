@@ -1,0 +1,11 @@
+name: incident-copilot
+metadata:
+  template: incident-copilot
+services:
+  api:
+    project: .
+    language: python
+    host: containerapp
+    docker:
+      path: ./Dockerfile
+      remoteBuild: true
