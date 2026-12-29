@@ -4,6 +4,70 @@ An agentic RAG application for on-call engineers, built with **LangGraph** and d
 Ask about a production problem; it answers from runbooks and past incidents with citations, says
 so when it does not know, and opens a ticket only after a human approves it.
 
+## What this project does
+
+**The problem.** It is 2 a.m., checkout is failing, and the on-call engineer has to find the right
+runbook and remember whether this happened before. The knowledge exists, but it is spread across
+documents. A general chatbot does not know these systems, and may invent a command that makes the
+outage worse.
+
+**The solution.** The engineer describes the problem in plain words. The copilot searches the team's
+runbooks and past incident reports, answers only from what it found, shows which passage backs each
+statement, and offers to raise a ticket that a human must approve.
+
+**Example.** "Checkout API is returning 503s after a deployment. What do I do?"
+
+1. **Screen** the question for manipulation attempts and remove personal data.
+2. **Rewrite** it as a search query, using earlier turns of the conversation.
+3. **Search** runbooks and past incidents at the same time.
+4. **Filter** the results to the passages that really help. If none do, reword and search again.
+5. **Write** an answer from those passages, citing each one.
+6. **Check** the citations exist and the claims are supported. If not, rewrite once, then give up honestly.
+7. **Ticket**, if asked: draft it, pause for approval, create it.
+
+For this question the expected sources are runbook `RB-001` (roll back to the previous revision) and
+incident `INC-101` (a release with a missing setting caused the same symptom).
+
+## Technical concepts and the problem each one solves
+
+### LLM and retrieval
+
+| Concept | What it is | Problem it solves here |
+|---|---|---|
+| Large language model (LLM) | A model that reads and writes natural language | Understands a loosely worded question and writes a usable answer |
+| Retrieval-augmented generation (RAG) | Fetch relevant documents first, then ask the model to answer from them | The model has never seen your runbooks. No retraining is needed when they change |
+| Chunking | Splitting documents into small passages, here one per section | Sends the model only the relevant step, and makes citations precise |
+| Embeddings and vector search | Text turned into numbers so that similar meanings sit close together | Finds "cache is full" when the runbook says "memory pressure" |
+| Keyword search (BM25) | Ranking by matching words | Finds exact error codes, command names and ids that vectors blur |
+| Hybrid search and reranking | Merge both rankings; Azure AI Search then reorders them semantically | Gets the strengths of both |
+| Document grading | The model judges whether each passage helps | Stops unrelated text from steering the answer |
+| Query rewriting | Turning the message into a standalone search query | Makes follow-ups such as "how long does that take?" searchable |
+| Citations and groundedness check | Every claim points to a passage, and is verified | Reduces invented commands, and lets the engineer check the source |
+| Structured output | The model replies in a fixed schema | The code can branch reliably on its decisions |
+| Tool calling | The model fills in the arguments of a defined action | Turns a conversation into a ticket |
+
+### Agent orchestration (LangGraph)
+
+| Concept | What it is | Problem it solves here |
+|---|---|---|
+| State graph | Steps as nodes, decisions as edges, shared typed state | Makes the workflow explicit, testable and easy to trace |
+| Conditional edges and loops | The next step depends on the result, with attempt limits | Allows retries without running forever or running up cost |
+| Subgraph and parallel branches | A reusable mini-workflow that searches two sources at once | Lower latency, and retrieval stays isolated |
+| Checkpointer | State saved after each step | Conversation memory, and any server replica can resume a run |
+| Interrupt (human in the loop) | The graph pauses and waits for a decision | No ticket is created without approval |
+| Streaming | Steps and words sent as they are produced | The engineer sees progress instead of a blank screen |
+
+### Running it in production
+
+| Concept | What it is | Problem it solves here |
+|---|---|---|
+| Prompt injection defence | Screening questions and documents for hidden instructions | Stops text from hijacking the assistant |
+| PII redaction | Removing emails, passwords and numbers before processing | Keeps sensitive data out of models and stored history |
+| Evaluation set | Fixed questions with expected behaviour | Shows whether a prompt or model change helped or hurt |
+| Managed Identity | Azure gives the app its own identity | No service keys in code or configuration |
+| Infrastructure as code | Bicep files describe the Azure resources | The environment can be recreated and reviewed |
+| Observability | Timings and traces per graph step | Shows where time goes and where runs fail |
+
 ## Project status
 
 | Area | State |
