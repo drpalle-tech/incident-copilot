@@ -81,7 +81,7 @@ incident `INC-101` (a release with a missing setting caused the same symptom).
 
 All data in `data/` is synthetic.
 
-## What it does
+## Key features
 
 - **Grounded answers.** Every answer cites passage ids. Invented citations are rejected in code, then a model judge checks the claims.
 - **Self-correcting retrieval.** Weak results trigger up to two query rewrites, then an honest escalation.
