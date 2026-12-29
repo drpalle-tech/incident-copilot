@@ -12,7 +12,7 @@ so when it does not know, and opens a ticket only after a human approves it.
 | HTTP streaming, approval and resume on SQLite | Smoke-tested with a scripted model |
 | Bicep | Compiles with `az bicep build` |
 | Run with a real LLM (Ollama) and evaluation scores | **Not yet run** |
-| Docker image | **Not yet built locally**; CI builds it |
+| Docker image | Built by CI (GitHub Actions); the container has not been run with a model |
 | Azure deployment and Azure SDK paths | **Not yet run against live Azure** |
 
 All data in `data/` is synthetic.
